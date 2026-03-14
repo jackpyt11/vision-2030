@@ -4,6 +4,7 @@ import { Hero } from '@/components/Hero';
 import { Journey } from '@/components/Journey';
 import { Stats } from '@/components/Stats';
 import { Eligibility } from '@/components/Eligibility';
+import { Winners } from '@/components/Winners';
 import { FAQ } from '@/components/FAQ';
 import { Footer } from '@/components/Footer';
 import Image from 'next/image';
@@ -35,7 +36,6 @@ export default function Home() {
       <Journey />
       <Stats />
       
-      {/* Our Mission & Partners */}
       <section id="goal" className="section-padding overflow-hidden">
         <div className="max-w-7xl mx-auto text-center">
           <h2 className="text-3xl md:text-5xl mb-8 font-headline">আমাদের লক্ষ্য: ২০৩০ সালের মধ্যে ডিজিটাল বাংলাদেশ বিপ্লব।</h2>
@@ -80,8 +80,9 @@ export default function Home() {
       </section>
 
       <Eligibility />
+      
+      <Winners />
 
-      {/* Trust & Transparency Section */}
       <section className="section-padding bg-card/5">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
