@@ -26,12 +26,6 @@
       "imageHint": "students learning"
     },
     {
-      "id": "partner-janani",
-      "description": "Janani Computer Hub Logo Placeholder",
-      "imageUrl": "https://picsum.photos/seed/janani/200/100",
-      "imageHint": "tech logo"
-    },
-    {
       "id": "partner-microsoft",
       "description": "Microsoft Logo Placeholder",
       "imageUrl": "https://picsum.photos/seed/ms-logo/200/100",
