@@ -11,19 +11,18 @@ import {
   TrendingUp,
   Clock,
   ArrowUpRight,
-  Cpu
+  Cpu,
+  Loader2
 } from 'lucide-react';
 import { 
-  BarChart, 
-  Bar, 
   XAxis, 
   YAxis, 
-  CartesianGrid, 
   Tooltip, 
   ResponsiveContainer,
   AreaChart,
   Area
 } from 'recharts';
+import { cn } from '@/lib/utils';
 
 export default function AdminDashboard() {
   const { firestore } = useFirestore();
@@ -129,7 +128,7 @@ export default function AdminDashboard() {
                 </div>
                 <div className="text-right">
                   <p className="text-[10px] font-bold text-secondary">SUCCESS</p>
-                  <p className="text-[8px] text-muted-foreground">12m ago</p>
+                  <p className="text-[8px] text-muted-foreground">Just now</p>
                 </div>
               </div>
             ))}
