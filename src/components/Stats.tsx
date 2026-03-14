@@ -33,15 +33,15 @@ export function Stats() {
   }, []);
 
   return (
-    <section className="section-padding bg-card/20 border-y border-white/5">
+    <section className="py-12 md:section-padding bg-card/20 border-y border-white/5 px-4">
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-6">
           {initialStats.map((stat, index) => (
-            <Card key={index} className="p-6 glass-panel border-none text-center flex flex-col justify-center min-h-[160px]">
-              <div className="text-3xl md:text-4xl font-bold text-primary mb-2 font-headline">
+            <Card key={index} className="p-4 md:p-6 glass-panel border-none text-center flex flex-col justify-center min-h-[130px] md:min-h-[160px]">
+              <div className="text-2xl md:text-4xl font-bold text-primary mb-1 md:mb-2 font-headline">
                 {counts[index].toLocaleString()}{stat.suffix}
               </div>
-              <div className="text-muted-foreground font-medium uppercase tracking-wider text-[10px] md:text-xs leading-tight">
+              <div className="text-muted-foreground font-medium uppercase tracking-wider text-[8px] md:text-[10px] lg:text-xs leading-tight">
                 {stat.label}
               </div>
             </Card>
