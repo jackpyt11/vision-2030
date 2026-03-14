@@ -1,4 +1,3 @@
-
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
 import { Journey } from '@/components/Journey';
@@ -8,7 +7,7 @@ import { Winners } from '@/components/Winners';
 import { FAQ } from '@/components/FAQ';
 import { Footer } from '@/components/Footer';
 import Image from 'next/image';
-import { ShieldCheck, Info, MessageCircle, Globe, Receipt, Clock, Mail } from 'lucide-react';
+import { ShieldCheck, Info, MessageSquare, Globe, Receipt, Clock, Mail } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import {
@@ -119,8 +118,8 @@ export default function Home() {
                 সরাসরি ডিজিটাল হেল্প ডেস্কের মাধ্যমে আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।
               </p>
               <div className="flex gap-4">
-                <Button className="bg-[#25D366] hover:bg-[#128C7E] text-white rounded-full flex gap-2">
-                  <MessageCircle className="w-4 h-4" /> হোয়াটসঅ্যাপ সাপোর্ট
+                <Button className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full flex gap-2 font-bold">
+                  <MessageSquare className="w-4 h-4" /> ডিজিটাল লাইভ চ্যাট
                 </Button>
               </div>
             </div>

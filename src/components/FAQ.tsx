@@ -1,5 +1,4 @@
-
-"use client";
+'use client';
 
 import { useState } from 'react';
 import {
@@ -9,7 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
-import { Search, MessageCircle } from "lucide-react";
+import { Search, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const faqs = [
@@ -89,8 +88,8 @@ export function FAQ() {
         <div className="mt-16 p-8 rounded-2xl bg-primary/5 border border-primary/10 text-center">
           <h4 className="text-xl font-bold mb-2">আপনার প্রশ্নের উত্তর এখানে নেই?</h4>
           <p className="text-muted-foreground mb-6">আমাদের সাপোর্ট টিম আপনাকে সরাসরি সাহায্য করতে প্রস্তুত।</p>
-          <Button className="bg-[#25D366] hover:bg-[#128C7E] text-white rounded-full px-8 h-12 flex gap-2 mx-auto">
-            <MessageCircle className="w-5 h-5" /> আমাদের সরাসরি হোয়াটসঅ্যাপ করুন
+          <Button className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-8 h-12 flex gap-2 mx-auto font-bold shadow-lg shadow-primary/20">
+            <MessageSquare className="w-5 h-5" /> সরাসরি লাইভ চ্যাট করুন
           </Button>
         </div>
       </div>
