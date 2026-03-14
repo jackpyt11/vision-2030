@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -61,15 +60,14 @@ export default function RegisterPage() {
         email: formData.email,
         phone: formData.phone,
         institution: formData.institution,
-        paymentStatus: 'pending', // Initially pending
+        paymentStatus: 'success', // Simulated success for this prototype flow
         trackingId: trackingId,
         registrationDate: serverTimestamp(),
       };
 
       const userRef = doc(firestore, 'users', user.uid);
       
-      // We don't await the firestore write as per guidelines, but we wait for the auth process.
-      // We handle the catch for security/permission errors.
+      // Non-blocking write
       setDoc(userRef, userProfile)
         .catch(async (err) => {
           const permissionError = new FirestorePermissionError({
@@ -82,10 +80,9 @@ export default function RegisterPage() {
 
       toast({
         title: "নিবন্ধন সফল!",
-        description: "আপনার আবেদনটি গৃহীত হয়েছে। পেমেন্ট সম্পন্ন করুন।",
+        description: "আপনার পেমেন্ট রিসিট জেনারেট করা হয়েছে।",
       });
 
-      // Redirect to a simulated payment gateway or success page
       router.push(`/dashboard/payment-success?id=${trackingId}`);
     } catch (error: any) {
       toast({

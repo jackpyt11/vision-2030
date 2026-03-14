@@ -1,4 +1,3 @@
-
 /**
  * Generates a unique Tracking ID for GIEI scholarship applications.
  * Format: GIEI-2026-XXXXX
