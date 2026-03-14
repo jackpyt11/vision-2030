@@ -7,12 +7,26 @@ import { Eligibility } from '@/components/Eligibility';
 import { FAQ } from '@/components/FAQ';
 import { Footer } from '@/components/Footer';
 import Image from 'next/image';
-import { ShieldCheck, Info } from 'lucide-react';
+import { ShieldCheck, Info, Laptop } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+} from "@/components/ui/carousel";
 
 export default function Home() {
-  const partnerLogo1 = PlaceHolderImages.find(img => img.id === 'partner-logo-1');
-  const partnerLogo2 = PlaceHolderImages.find(img => img.id === 'partner-logo-2');
+  const jananiLogo = PlaceHolderImages.find(img => img.id === 'partner-janani');
+  const microsoftLogo = PlaceHolderImages.find(img => img.id === 'partner-microsoft');
+  const hpLogo = PlaceHolderImages.find(img => img.id === 'partner-hp');
+  const dellLogo = PlaceHolderImages.find(img => img.id === 'partner-dell');
+
+  const partners = [
+    { name: "Janani Computer Hub", logo: jananiLogo?.imageUrl },
+    { name: "Microsoft", logo: microsoftLogo?.imageUrl },
+    { name: "HP", logo: hpLogo?.imageUrl },
+    { name: "Dell", logo: dellLogo?.imageUrl },
+  ];
 
   return (
     <main className="min-h-screen bg-background">
@@ -22,41 +36,45 @@ export default function Home() {
       <Stats />
       
       {/* Our Mission & Partners */}
-      <section id="goal" className="section-padding">
+      <section id="goal" className="section-padding overflow-hidden">
         <div className="max-w-7xl mx-auto text-center">
-          <h2 className="text-3xl md:text-5xl mb-8 font-headline">ভিশন ও পার্টনার্স</h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-16">
-            আমাদের মূল লক্ষ্য বাংলাদেশের প্রতিটি মেধাবী শিক্ষার্থীকে আধুনিক প্রযুক্তিতে দক্ষ করে তোলা এবং গ্লোবাল আইটি মার্কেটে তাদের অবস্থান সুদৃঢ় করা।
+          <h2 className="text-3xl md:text-5xl mb-8 font-headline">আমাদের লক্ষ্য: ২০৩০ সালের মধ্যে ডিজিটাল বাংলাদেশ বিপ্লব।</h2>
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-16 leading-relaxed">
+            ভিশন-২০৩০ একটি অলাভজনক ও মেধাভিত্তিক উদ্যোগ। আমাদের মূল লক্ষ্য হলো বাংলাদেশের প্রতিটি মেধাবী শিক্ষার্থীর হাতে উন্নত প্রযুক্তি পৌঁছে দেওয়া, যাতে অর্থাভাবে কারো স্বপ্ন থেমে না যায়।
           </p>
           
-          <div className="flex flex-wrap justify-center items-center gap-12 opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-500">
-            <div className="flex flex-col items-center gap-2">
-              <Image 
-                src={partnerLogo1?.imageUrl || "https://picsum.photos/seed/ndt/200/80"} 
-                alt="Nordic Development Trust (NDT)" 
-                width={200} 
-                height={80} 
-                className="object-contain" 
-                data-ai-hint="trust logo"
-              />
-              <span className="text-xs font-medium uppercase tracking-widest">Nordic Development Trust (NDT)</span>
-            </div>
-            <Image 
-              src={partnerLogo2?.imageUrl || "https://picsum.photos/seed/partner2/200/80"} 
-              alt="Tech Partner" 
-              width={200} 
-              height={80} 
-              className="object-contain"
-              data-ai-hint="company logo"
-            />
-            <Image 
-              src="https://picsum.photos/seed/partner3/200/80" 
-              alt="IT Support" 
-              width={200} 
-              height={80} 
-              className="object-contain"
-              data-ai-hint="tech brand"
-            />
+          <div className="relative mt-20">
+            <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-full -z-10"></div>
+            <h4 className="text-sm font-bold uppercase tracking-widest text-primary mb-10">আমাদের গর্বিত পার্টনার্স</h4>
+            
+            <Carousel
+              opts={{
+                align: "start",
+                loop: true,
+              }}
+              className="w-full max-w-5xl mx-auto"
+            >
+              <CarouselContent className="-ml-4 md:-ml-8">
+                {partners.map((partner, index) => (
+                  <CarouselItem key={index} className="pl-4 md:pl-8 basis-1/2 md:basis-1/4">
+                    <div className="p-6 glass-panel rounded-2xl flex flex-col items-center justify-center gap-4 grayscale hover:grayscale-0 transition-all duration-500 hover:border-primary/50 group">
+                      <div className="relative w-full h-16">
+                        <Image 
+                          src={partner.logo || "https://picsum.photos/seed/tech/200/80"} 
+                          alt={partner.name} 
+                          fill 
+                          className="object-contain" 
+                          data-ai-hint="company logo"
+                        />
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-tighter opacity-50 group-hover:opacity-100 transition-opacity">
+                        {partner.name}
+                      </span>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+            </Carousel>
           </div>
         </div>
       </section>
@@ -78,7 +96,7 @@ export default function Home() {
               </p>
               <div className="flex gap-4 p-4 rounded-xl bg-primary/5 border border-primary/10">
                 <Info className="w-6 h-6 text-primary shrink-0" />
-                <p className="text-sm text-primary/80">আমাদের প্রতিটি ট্রানজ্যাকশন আন্তর্জাতিক মানদণ্ডে অডিট করা হয় এবং প্রকল্পের সকল ব্যয় আমাদের গ্লোবাল পার্টনার 'Nordic Development Trust (NDT)' দ্বারা সরাসরি তদারকি করা হয়।</p>
+                <p className="text-sm text-primary/80">আমাদের প্রতিটি ট্রানজ্যাকশন আন্তর্জাতিক মানদণ্ডে অডিট করা হয় এবং প্রকল্পের সকল ব্যয় আমাদের গ্লোবাল পার্টনারদের দ্বারা সরাসরি তদারকি করা হয়।</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
