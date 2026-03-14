@@ -142,7 +142,7 @@ export default function Home() {
               </p>
               <div className="flex gap-4 p-4 rounded-xl bg-primary/5 border border-primary/10">
                 <Info className="w-6 h-6 text-primary shrink-0" />
-                <p className="text-sm text-primary/80">আমাদের প্রতিটি ট্রানজ্যাকশন আন্তর্জাতিক মানদণ্ডে অডিট করা হয় এবং প্রকল্পের সকল ব্যয় আমাদের গ্লোবাল পার্টনার 'Nordic Development Trust (NDT)' দ্বারা সরাসরি তদারকি করা হয়।</p>
+                <p className="text-sm text-primary/80">আমাদের প্রতিটি ট্রানজ্যাকশন আন্তর্জাতিক মানদণ্ডে অডিট করা হয় এবং প্রকল্পের সকল ব্যয় আমাদের গ্লোবাল পার্টনার 'Global IT Excellence Initiative (GIEI), London' দ্বারা সরাসরি তদারকি করা হয়।</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
