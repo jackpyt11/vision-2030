@@ -1,173 +1,362 @@
-import { Navbar } from '@/components/Navbar';
-import { Hero } from '@/components/Hero';
-import { Journey } from '@/components/Journey';
-import { Stats } from '@/components/Stats';
-import { Eligibility } from '@/components/Eligibility';
-import { Winners } from '@/components/Winners';
-import { FAQ } from '@/components/FAQ';
-import { Footer } from '@/components/Footer';
+
+"use client";
+
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { ShieldCheck, Info, MessageSquare, Globe, Receipt, Clock, Mail } from 'lucide-react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { 
+  Laptop, 
+  CodeXml, 
+  Info, 
+  Search, 
+  ArrowRight, 
+  CheckCircle2, 
+  ShieldCheck,
+  Globe,
+  Mail,
+  Loader2,
+  MessageSquare
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-} from "@/components/ui/carousel";
+import { Input } from '@/components/ui/input';
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from '@/components/ui/select';
+import { useAuth, useFirestore } from '@/firebase';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { generateTrackingId } from '@/lib/id-generator';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
-  const microsoftLogo = PlaceHolderImages.find(img => img.id === 'partner-microsoft');
-  const hpLogo = PlaceHolderImages.find(img => img.id === 'partner-hp');
-  const dellLogo = PlaceHolderImages.find(img => img.id === 'partner-dell');
+  const [loading, setLoading] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [trackingIdInput, setTrackingIdInput] = useState('');
+  const { auth } = useAuth();
+  const { firestore } = useFirestore();
+  const { toast } = useToast();
+  const router = useRouter();
 
-  const partners = [
-    { name: "Microsoft", logo: microsoftLogo?.imageUrl },
-    { name: "HP", logo: hpLogo?.imageUrl },
-    { name: "Dell", logo: dellLogo?.imageUrl },
-    { name: "Google AI", logo: "https://picsum.photos/seed/google/200/100" },
-  ];
+  // Countdown timer state
+  const [timeLeft, setTimeLeft] = useState({ hours: 12, mins: 45, secs: 30 });
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        let { hours, mins, secs } = prev;
+        if (secs > 0) secs--;
+        else if (mins > 0) { mins--; secs = 59; }
+        else if (hours > 0) { hours--; mins = 59; secs = 59; }
+        return { hours, mins, secs };
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const [formData, setFormData] = useState({
+    fullName: '',
+    phone: '',
+    district: '',
+    email: '' // We'll generate a dummy email for the prototype if not provided
+  });
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth || !firestore) return;
+
+    setLoading(true);
+    try {
+      // For this prototype, we'll use a unique identifier from phone if email isn't used
+      const dummyEmail = `${formData.phone}@vision2030.org`;
+      const dummyPassword = `Pass${formData.phone}`;
+
+      const userCredential = await createUserWithEmailAndPassword(auth, dummyEmail, dummyPassword);
+      const user = userCredential.user;
+      const trackingId = generateTrackingId();
+
+      const userProfile = {
+        fullName: formData.fullName,
+        phone: formData.phone,
+        district: formData.district,
+        email: dummyEmail,
+        paymentStatus: 'success',
+        trackingId: trackingId,
+        registrationDate: new Date().toISOString(),
+      };
+
+      await setDoc(doc(firestore, 'users', user.uid), userProfile);
+
+      toast({
+        title: "নিবন্ধন সফল!",
+        description: "আপনার পেমেন্ট রিসিট জেনারেট করা হয়েছে।",
+      });
+
+      router.push(`/dashboard/payment-success?id=${trackingId}`);
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "নিবন্ধন ব্যর্থ",
+        description: error.message || "একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCheckStatus = async () => {
+    if (!trackingIdInput || !firestore) return;
+    setCheckingStatus(true);
+    // In a real app, you'd query the 'users' collection for the trackingId
+    // For now, we'll just show a toast
+    setTimeout(() => {
+      toast({
+        title: "Status Check",
+        description: `Tracking ID ${trackingIdInput} is currently under verification.`,
+      });
+      setCheckingStatus(false);
+    }, 1000);
+  };
 
   return (
-    <main className="min-h-screen bg-background">
-      <Navbar />
-      <Hero />
-      <Journey />
-      <Stats />
-      
-      <section id="goal" className="section-padding overflow-hidden">
-        <div className="max-w-7xl mx-auto text-center">
-          <h2 className="text-3xl md:text-5xl mb-8 font-headline">আমাদের লক্ষ্য: ২০৩০ সালের মধ্যে ডিজিটাল বাংলাদেশ বিপ্লব।</h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-16 leading-relaxed">
-            ভিশন-২০৩০ একটি অলাভজনক ও মেধাভিত্তিক উদ্যোগ। আমাদের মূল লক্ষ্য হলো বাংলাদেশের প্রতিটি মেধাবী শিক্ষার্থীর হাতে উন্নত প্রযুক্তি পৌঁছে দেওয়া, যাতে অর্থাভাবে কারো স্বপ্ন থেমে না যায়।
+    <div className="bg-gray-50 text-gray-900">
+      {/* Navigation */}
+      <nav className="bg-white/80 backdrop-blur-md shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-50">
+        <div className="text-2xl font-bold text-blue-900 flex items-center gap-2 font-headline">
+          <Laptop className="text-blue-600 w-8 h-8" /> Vision-2030
+        </div>
+        <div className="hidden lg:block text-[10px] text-gray-400 font-bold tracking-[0.2em] uppercase">
+          Managed by GIEI, United Kingdom
+        </div>
+        <Link href="#apply">
+          <Button className="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-bold hover:bg-blue-700 transition shadow-md border-none">
+            আবেদন করুন
+          </Button>
+        </Link>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="gradient-bg text-white py-20 px-6 text-center relative overflow-hidden">
+        <div className="max-w-4xl mx-auto relative z-10">
+          <div className="inline-flex items-center gap-2 bg-blue-500/20 px-4 py-1 rounded-full text-blue-200 text-xs font-bold mb-6 border border-blue-400/30">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+            </span>
+            GLOBAL SCHOLARSHIP LIVE
+          </div>
+          <h1 className="text-4xl md:text-6xl font-extrabold mb-6 leading-tight font-headline">আপনার মেধা, আমাদের ল্যাপটপ</h1>
+          <p className="text-lg opacity-80 mb-10 max-w-2xl mx-auto">
+            বিশ্বখ্যাত <b>Global IT Excellence Initiative (GIEI)</b> এর সহযোগিতায় বাংলাদেশের মেধাবীদের জন্য আন্তর্জাতিক প্রযুক্তিতে যুক্ত হওয়ার সেরা সুযোগ।
           </p>
           
-          <div className="relative mt-20">
-            <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-full -z-10"></div>
-            <h4 className="text-sm font-bold uppercase tracking-widest text-primary mb-10">আমাদের গর্বিত পার্টনার্স</h4>
-            
-            <Carousel
-              opts={{
-                align: "start",
-                loop: true,
-              }}
-              className="w-full max-w-5xl mx-auto"
-            >
-              <CarouselContent className="-ml-4 md:-ml-8">
-                {partners.map((partner, index) => (
-                  <CarouselItem key={index} className="pl-4 md:pl-8 basis-1/2 md:basis-1/4">
-                    <div className="p-6 glass-panel rounded-2xl flex flex-col items-center justify-center gap-4 grayscale hover:grayscale-0 transition-all duration-500 hover:border-primary/50 group">
-                      <div className="relative w-full h-16">
-                        <Image 
-                          src={partner.logo || "https://picsum.photos/seed/tech/200/80"} 
-                          alt={partner.name} 
-                          fill 
-                          className="object-contain" 
-                          data-ai-hint="company logo"
-                        />
-                      </div>
-                      <span className="text-[10px] font-bold uppercase tracking-tighter opacity-50 group-hover:opacity-100 transition-opacity">
-                        {partner.name}
-                      </span>
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-            </Carousel>
+          <div className="flex justify-center gap-3 md:gap-6 mb-12">
+            <div className="glass p-4 rounded-2xl w-24">
+              <span className="block text-3xl font-bold">{timeLeft.hours}</span>
+              <span className="text-[10px] uppercase opacity-60">Hours</span>
+            </div>
+            <div className="glass p-4 rounded-2xl w-24">
+              <span className="block text-3xl font-bold">{timeLeft.mins}</span>
+              <span className="text-[10px] uppercase opacity-60">Mins</span>
+            </div>
+            <div className="glass p-4 rounded-2xl w-24">
+              <span className="block text-3xl font-bold">{timeLeft.secs}</span>
+              <span className="text-[10px] uppercase opacity-60">Secs</span>
+            </div>
           </div>
+
+          <div className="flex flex-col md:flex-row justify-center gap-4">
+            <Link href="#apply">
+              <Button size="lg" className="bg-yellow-400 text-blue-950 px-10 py-7 rounded-xl font-bold text-lg shadow-xl hover:bg-yellow-300 transition transform hover:scale-105 border-none">
+                রেজিস্ট্রেশন করুন
+              </Button>
+            </Link>
+            <Link href="#about">
+              <Button variant="outline" size="lg" className="bg-white/10 hover:bg-white/20 text-white px-10 py-7 rounded-xl font-bold text-lg border border-white/20 transition">
+                বিস্তারিত জানুন
+              </Button>
+            </Link>
+          </div>
+        </div>
+        {/* Decorative background glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/20 rounded-full blur-[120px] -z-0"></div>
+      </section>
+
+      {/* About Section */}
+      <section id="about" className="py-20 px-6 max-w-6xl mx-auto">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-blue-950 font-headline">সেরা প্রযুক্তির সমাহার</h2>
+          <p className="text-gray-500 mt-2">মেধাবী বিজয়ীদের জন্য বরাদ্দকৃত ব্র্যান্ড নিউ ল্যাপটপসমূহ</p>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { tag: "Professional Series", img: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=500" },
+            { tag: "Creative Series", img: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=500" },
+            { tag: "Enterprise Laptop", img: "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=500" },
+            { tag: "Student Pack", img: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=500" }
+          ].map((item, i) => (
+            <div key={i} className="group relative overflow-hidden rounded-2xl border shadow-sm">
+              <div className="relative h-48 w-full">
+                <Image 
+                  src={item.img} 
+                  alt={item.tag} 
+                  fill 
+                  className="object-cover group-hover:scale-110 transition duration-500" 
+                  data-ai-hint="laptop computer"
+                />
+              </div>
+              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 to-transparent text-white text-xs font-bold">
+                {item.tag}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      <Eligibility />
-      
-      <Winners />
-
-      <section className="section-padding bg-card/5">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="flex items-center justify-center gap-2 text-primary font-bold mb-4">
-              <ShieldCheck className="w-6 h-6" />
-              <span>ট্রাস্ট ও স্বচ্ছতা</span>
-            </div>
-            <h2 className="text-3xl md:text-5xl font-headline">কেন আমাদের বিশ্বাস করবেন?</h2>
+      {/* Apply Section */}
+      <section id="apply" className="py-20 bg-gray-100 px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+          
+          <div className="bg-white p-8 md:p-12 rounded-[2rem] shadow-2xl border border-gray-100">
+            <h2 className="text-3xl font-bold mb-2 text-blue-900 font-headline">আবেদন ফরম</h2>
+            <p className="text-gray-400 text-sm mb-8">সঠিক তথ্য দিয়ে ফরমটি পূরণ করুন</p>
+            <form onSubmit={handleRegister} className="space-y-6">
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">আপনার পূর্ণ নাম</label>
+                <Input 
+                  required
+                  placeholder="উদা: আব্দুল করিম" 
+                  className="w-full px-5 py-6 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 outline-none transition"
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">মোবাইল নম্বর</label>
+                <Input 
+                  required
+                  type="tel" 
+                  placeholder="০১৭XXXXXXXX" 
+                  className="w-full px-5 py-6 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-600 outline-none transition"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">জেলা</label>
+                <Select onValueChange={(val) => setFormData({...formData, district: val})}>
+                  <SelectTrigger className="w-full px-5 py-6 rounded-xl border border-gray-200 bg-gray-50">
+                    <SelectValue placeholder="নির্বাচন করুন" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ঢাকা">ঢাকা</SelectItem>
+                    <SelectItem value="দিনাজপুর">দিনাজপুর</SelectItem>
+                    <SelectItem value="চট্টগ্রাম">চট্টগ্রাম</SelectItem>
+                    <SelectItem value="সিলেট">সিলেট</SelectItem>
+                    <SelectItem value="রাজশাহী">রাজশাহী</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center gap-3 bg-blue-50 p-4 rounded-xl border border-blue-100">
+                <Info className="text-blue-600 w-5 h-5 shrink-0" />
+                <p className="text-[11px] text-gray-600 leading-tight">পেমেন্ট সফল হওয়ার সাথে সাথে আপনি একটি অফিসিয়াল ট্র্যাকিং আইডি এবং কনফার্মেশন SMS পাবেন।</p>
+              </div>
+              <Button 
+                type="submit" 
+                disabled={loading}
+                className="w-full bg-blue-700 text-white py-8 rounded-xl font-bold text-lg hover:bg-blue-800 shadow-lg shadow-blue-200 transition transform hover:-translate-y-1"
+              >
+                {loading ? <Loader2 className="animate-spin mr-2" /> : null}
+                পেমেন্ট করুন ও আবেদন নিশ্চিত করুন
+              </Button>
+            </form>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 mb-24">
-            <div className="p-8 rounded-2xl glass-panel border-primary/10 flex flex-col items-center text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
-                <Globe className="w-8 h-8 text-primary" />
-              </div>
-              <h4 className="text-xl font-bold mb-4">Global Headquarters</h4>
-              <p className="text-muted-foreground text-sm mb-4">
-                Global IT Excellence Initiative (GIEI)<br/>
-                71-75 Shelton Street, Covent Garden,<br/>
-                London, WC2H 9JQ, United Kingdom.
-              </p>
-              <div className="flex items-center gap-2 text-primary text-xs font-bold">
-                <Mail className="w-4 h-4" /> support@giei-global.org
-              </div>
-            </div>
-
-            <div className="p-8 rounded-2xl glass-panel border-primary/10 flex flex-col items-center text-center">
-              <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mb-6">
-                <Clock className="w-8 h-8 text-secondary" />
-              </div>
-              <h4 className="text-xl font-bold mb-4">Support Hours</h4>
-              <p className="text-muted-foreground mb-6">
-                ১০:০০ AM – ০৬:০০ PM (GMT)<br/>
-                সরাসরি ডিজিটাল হেল্প ডেস্কের মাধ্যমে আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।
-              </p>
-              <div className="flex gap-4">
-                <Button className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full flex gap-2 font-bold">
-                  <MessageSquare className="w-4 h-4" /> ডিজিটাল লাইভ চ্যাট
+          <div className="space-y-8">
+            <div className="bg-blue-900 p-8 rounded-[2rem] text-white shadow-xl">
+              <h3 className="text-xl font-bold mb-4 flex items-center gap-2 font-headline">
+                <Search className="w-6 h-6" /> আবেদনের স্ট্যাটাস চেক করুন
+              </h3>
+              <p className="text-blue-200 text-sm mb-6">আপনার ট্র্যাকিং আইডি ব্যবহার করে আবেদনের বর্তমান অবস্থা জানুন।</p>
+              <div className="flex gap-2">
+                <Input 
+                  placeholder="GIEI-XXXXXX" 
+                  className="flex-1 bg-white/10 border border-white/20 rounded-xl px-4 py-6 outline-none focus:bg-white/20 transition placeholder:text-white/40 text-white"
+                  value={trackingIdInput}
+                  onChange={(e) => setTrackingIdInput(e.target.value)}
+                />
+                <Button 
+                  onClick={handleCheckStatus}
+                  disabled={checkingStatus}
+                  className="bg-yellow-400 text-blue-900 px-6 py-6 rounded-xl font-bold hover:bg-yellow-300 border-none h-auto"
+                >
+                  {checkingStatus ? <Loader2 className="animate-spin" /> : "চেক"}
                 </Button>
               </div>
             </div>
 
-            <div className="p-8 rounded-2xl glass-panel border-primary/10 flex flex-col items-center text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
-                <Receipt className="w-8 h-8 text-primary" />
+            <div className="space-y-4">
+              <h3 className="text-xl font-bold text-blue-950 mb-4 font-headline">সাধারণ প্রশ্নাবলী</h3>
+              <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                <h4 className="font-bold text-blue-900 text-sm">এটি কি সত্যিই আন্তর্জাতিক প্রজেক্ট?</h4>
+                <p className="text-xs text-gray-500 mt-2">হ্যাঁ, এটি সরাসরি লন্ডন ভিত্তিক Global IT Excellence Initiative (GIEI) এর তত্ত্বাবধানে পরিচালিত একটি ডিজিটাল স্কলারশিপ প্রোগ্রাম।</p>
               </div>
-              <h4 className="text-xl font-bold mb-4">স্বচ্ছতার নিশ্চয়তা</h4>
-              <p className="text-muted-foreground">প্রতিটি রেজিস্ট্রেশন পেমেন্টের জন্য ইমেইলে অটোমেটেড ডিজিটাল রিসিট প্রদান করা হয়, যা আপনার পেমেন্টের বৈধ প্রমাণ হিসেবে কাজ করবে।</p>
-            </div>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <div>
-              <h2 className="text-3xl md:text-5xl mb-6 font-headline">আমরা কেন ফি গ্রহণ করি?</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed mb-6">
-                প্রকল্পটি পরিচালনার জন্য ব্যবহৃত সার্ভার মেইনটেন্যান্স, কুইজ পোর্টাল ডেভেলপমেন্ট এবং অ্যাসেসমেন্ট প্রসেসিং টিমের পারিশ্রমিক নিশ্চিত করার জন্য এই নামমাত্র ফি নেওয়া হয়। এটি প্রকল্পের স্থায়িত্ব এবং বিজয়ীদের কাছে ল্যাপটপ পৌঁছানোর লজিস্টিক সাপোর্ট নিশ্চিত করে।
-              </p>
-              <div className="flex gap-4 p-4 rounded-xl bg-primary/5 border border-primary/10">
-                <Info className="w-6 h-6 text-primary shrink-0" />
-                <p className="text-sm text-primary/80">আমাদের প্রতিটি ট্রানজ্যাকশন আন্তর্জাতিক মানদণ্ডে অডিট করা হয় এবং প্রকল্পের সকল ব্যয় আমাদের গ্লোবাল পার্টনার 'Global IT Excellence Initiative (GIEI), London' দ্বারা সরাসরি তদারকি করা হয়।</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-4">
-                <div className="relative aspect-square rounded-2xl overflow-hidden glass-panel">
-                  <Image src="https://picsum.photos/seed/winner1/400/400" alt="Winner" fill className="object-cover" data-ai-hint="student laptop" />
-                </div>
-                <div className="relative aspect-[3/4] rounded-2xl overflow-hidden glass-panel">
-                  <Image src="https://picsum.photos/seed/winner2/400/600" alt="Winner" fill className="object-cover" data-ai-hint="happy student" />
-                </div>
-              </div>
-              <div className="space-y-4 pt-8">
-                <div className="relative aspect-[3/4] rounded-2xl overflow-hidden glass-panel">
-                  <Image src="https://picsum.photos/seed/winner3/400/600" alt="Winner" fill className="object-cover" data-ai-hint="learning tech" />
-                </div>
-                <div className="relative aspect-square rounded-2xl overflow-hidden glass-panel">
-                  <Image src="https://picsum.photos/seed/winner4/400/400" alt="Winner" fill className="object-cover" data-ai-hint="laptop success" />
-                </div>
+              <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                <h4 className="font-bold text-blue-900 text-sm">পেমেন্ট করার পর কি কোনো প্রমাণ পাবো?</h4>
+                <p className="text-xs text-gray-500 mt-2">অবশ্যই। পেমেন্ট করার সাথে সাথে আপনার মোবাইলে একটি অফিসিয়াল ট্র্যাকিং আইডি পাঠানো হবে।</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <FAQ />
-      <Footer />
-    </main>
+      {/* Footer */}
+      <footer className="bg-slate-950 text-white pt-20 pb-10 px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 border-b border-slate-900 pb-16">
+          <div>
+            <h4 className="text-2xl font-bold mb-6 font-headline">Vision-2030</h4>
+            <p className="text-sm text-slate-500 leading-relaxed">মেধাবী শিক্ষার্থীদের স্বপ্নপূরণে আমরা বদ্ধপরিকর। উন্নত প্রযুক্তির মাধ্যমে আমরা গড়বো আগামীর স্মার্ট বাংলাদেশ।</p>
+          </div>
+          <div>
+            <h4 className="font-bold mb-6 text-blue-400 uppercase tracking-widest text-xs">International HQ</h4>
+            <div className="text-sm text-slate-400 leading-loose">
+              <p className="font-bold text-white mb-2">Global IT Excellence Initiative (GIEI)</p>
+              71-75 Shelton Street, Covent Garden,<br />
+              London, WC2H 9JQ, United Kingdom.<br />
+              <Link href="mailto:support@giei-global.org" className="block mt-4 font-bold text-white italic underline">support@giei-global.org</Link>
+            </div>
+          </div>
+          <div>
+            <h4 className="font-bold mb-6 text-blue-400 uppercase tracking-widest text-xs">Security & Trust</h4>
+            <div className="flex flex-wrap gap-4 opacity-50">
+              <ShieldCheck className="w-8 h-8" />
+              <Globe className="w-8 h-8" />
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            <ul className="mt-6 text-[11px] text-slate-500 flex gap-4">
+              <li><Link href="#" className="hover:text-white">Privacy</Link></li>
+              <li><Link href="#" className="hover:text-white">Terms</Link></li>
+              <li><Link href="#" className="hover:text-white">Refund</Link></li>
+            </ul>
+          </div>
+        </div>
+        <div className="text-center mt-10 text-[10px] text-slate-600 font-bold tracking-widest uppercase">
+          &copy; ২০২৬ VISION-2030 | MANAGED BY GLOBAL IT EXCELLENCE INITIATIVE (GIEI), UK
+        </div>
+      </footer>
+
+      {/* Floating WhatsApp */}
+      <Link 
+        href="https://wa.me/YOUR_NUMBER" 
+        target="_blank" 
+        className="fixed bottom-6 right-6 bg-green-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:bg-green-600 transition z-50 transform hover:scale-110"
+      >
+        <MessageSquare className="w-8 h-8" />
+      </Link>
+    </div>
   );
 }
