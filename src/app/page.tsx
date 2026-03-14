@@ -21,7 +21,9 @@ import {
   Lock,
   Camera,
   Upload,
-  Check
+  Check,
+  Copy,
+  AlertCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,6 +47,12 @@ import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { generateTrackingId } from '@/lib/id-generator';
 import { useToast } from '@/hooks/use-toast';
+
+const PAYMENT_METHODS = {
+  bkash: { label: 'bKash', color: 'bg-[#E2136E]', number: '01XXXXXXXXX' },
+  nagad: { label: 'Nagad', color: 'bg-[#F15A22]', number: '01XXXXXXXXX' },
+  rocket: { label: 'Rocket', color: 'bg-[#8C3494]', number: '01XXXXXXXXX' }
+};
 
 export default function Home() {
   const [loading, setLoading] = useState(false);
@@ -159,6 +167,14 @@ export default function Home() {
       });
       setCheckingStatus(false);
     }, 1000);
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copied!",
+      description: "Number copied to clipboard.",
+    });
   };
 
   return (
@@ -352,7 +368,7 @@ export default function Home() {
 
       {/* Payment Modal Interface */}
       <Dialog open={showPaymentModal} onOpenChange={setShowPaymentModal}>
-        <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden border-none rounded-3xl shadow-2xl">
+        <DialogContent className="sm:max-w-[420px] p-0 overflow-hidden border-none rounded-3xl shadow-2xl">
           <div className="bg-blue-700 p-6 text-white text-center relative">
             <div className="absolute top-2 right-2 opacity-10">
               <ShieldCheck className="w-16 h-16" />
@@ -365,18 +381,14 @@ export default function Home() {
 
           <div className="p-6 space-y-5">
             <div className="space-y-3">
-              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">পেমেন্ট মেথড</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">পেমেন্ট মেথড নির্বাচন করুন</p>
               <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'bkash', label: 'bKash', color: 'bg-[#E2136E]' },
-                  { id: 'nagad', label: 'Nagad', color: 'bg-[#F15A22]' },
-                  { id: 'rocket', label: 'Rocket', color: 'bg-[#8C3494]' }
-                ].map((method) => (
+                {Object.entries(PAYMENT_METHODS).map(([id, method]) => (
                   <button
-                    key={method.id}
-                    onClick={() => setSelectedMethod(method.id as any)}
+                    key={id}
+                    onClick={() => setSelectedMethod(id as any)}
                     className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all ${
-                      selectedMethod === method.id 
+                      selectedMethod === id 
                         ? 'border-blue-600 bg-blue-50' 
                         : 'border-gray-100 hover:border-gray-200'
                     }`}
@@ -392,6 +404,33 @@ export default function Home() {
 
             {selectedMethod && (
               <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                {/* Sent Money Instructions */}
+                <div className="bg-blue-50 border border-blue-100 rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center gap-2 text-blue-900">
+                    <Smartphone className="w-4 h-4" />
+                    <h4 className="text-xs font-bold uppercase tracking-widest">কিভাবে পেমেন্ট করবেন (Sent Money)</h4>
+                  </div>
+                  <ol className="text-[11px] text-blue-800 space-y-1.5 list-decimal list-inside font-medium">
+                    <li>আপনার {PAYMENT_METHODS[selectedMethod].label} অ্যাপে যান অথবা ডায়াল করুন।</li>
+                    <li><b>'Send Money'</b> অপশনটি বেছে নিন।</li>
+                    <li>নিচের নম্বরে <b>৳ ৫০০.০০</b> টাকা পাঠান:</li>
+                  </ol>
+                  <div className="flex items-center justify-between bg-white px-4 py-3 rounded-xl border border-blue-200 mt-2">
+                    <span className="text-lg font-black text-blue-900">{PAYMENT_METHODS[selectedMethod].number}</span>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => copyToClipboard(PAYMENT_METHODS[selectedMethod].number)}
+                      className="h-8 w-8 text-blue-600 hover:bg-blue-50"
+                    >
+                      <Copy className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <p className="text-[9px] text-blue-600 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" /> রেফারেন্সে আপনার ফোন নম্বর ব্যবহার করুন।
+                  </p>
+                </div>
+
                 <div className="space-y-2">
                   <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Transaction ID (TnxID)</label>
                   <Input 
