@@ -8,8 +8,12 @@ import { FAQ } from '@/components/FAQ';
 import { Footer } from '@/components/Footer';
 import Image from 'next/image';
 import { ShieldCheck, Info } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
+  const partnerLogo1 = PlaceHolderImages.find(img => img.id === 'partner-logo-1');
+  const partnerLogo2 = PlaceHolderImages.find(img => img.id === 'partner-logo-2');
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
@@ -28,17 +32,17 @@ export default function Home() {
           <div className="flex flex-wrap justify-center items-center gap-12 opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-500">
             <div className="flex flex-col items-center gap-2">
               <Image 
-                src="https://picsum.photos/seed/janani/200/80" 
-                alt="Janani Computer Hub" 
+                src={partnerLogo1?.imageUrl || "https://picsum.photos/seed/ndt/200/80"} 
+                alt="Nordic Development Trust (NDT)" 
                 width={200} 
                 height={80} 
                 className="object-contain" 
-                data-ai-hint="tech logo"
+                data-ai-hint="trust logo"
               />
-              <span className="text-xs font-medium uppercase tracking-widest">Janani Computer Hub</span>
+              <span className="text-xs font-medium uppercase tracking-widest">Nordic Development Trust (NDT)</span>
             </div>
             <Image 
-              src="https://picsum.photos/seed/partner2/200/80" 
+              src={partnerLogo2?.imageUrl || "https://picsum.photos/seed/partner2/200/80"} 
               alt="Tech Partner" 
               width={200} 
               height={80} 
@@ -74,7 +78,7 @@ export default function Home() {
               </p>
               <div className="flex gap-4 p-4 rounded-xl bg-primary/5 border border-primary/10">
                 <Info className="w-6 h-6 text-primary shrink-0" />
-                <p className="text-sm text-primary/80">আমাদের প্রতিটি ট্রানজ্যাকশন অডিট করা হয় এবং প্রকল্পের সকল ব্যয় সরাসরি আমাদের মেইন পার্টনার "Janani Computer Hub" দ্বারা নিয়ন্ত্রিত।</p>
+                <p className="text-sm text-primary/80">আমাদের প্রতিটি ট্রানজ্যাকশন আন্তর্জাতিক মানদণ্ডে অডিট করা হয় এবং প্রকল্পের সকল ব্যয় আমাদের গ্লোবাল পার্টনার 'Nordic Development Trust (NDT)' দ্বারা সরাসরি তদারকি করা হয়।</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
