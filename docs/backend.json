@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "Applicant": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Applicant",
+      "type": "object",
+      "description": "Represents a student or freelancer who has applied for the Vision 2030 scholarship, including their profile details and current application status.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Applicant entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the applicant."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the applicant."
+        },
+        "email": {
+          "type": "string",
+          "description": "The primary email address of the applicant.",
+          "format": "email"
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "The mobile phone number of the applicant, used for communication and SMS notifications."
+        },
+        "currentApplicationStatus": {
+          "type": "string",
+          "description": "The overall status of the applicant's scholarship application (e.g., 'registered', 'paymentPending', 'quizPending', 'evaluated', 'awarded')."
+        },
+        "currentPaymentStatus": {
+          "type": "string",
+          "description": "The status of the assessment fee payment for the applicant's current scholarship application (e.g., 'pending', 'success', 'failed')."
+        },
+        "currentPaymentTrackingId": {
+          "type": "string",
+          "description": "A unique tracking identifier generated upon successful payment, associated with the applicant's current scholarship application."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date and time when the applicant initially registered in the system.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "mobileNumber",
+        "currentApplicationStatus",
+        "registrationDate"
+      ]
+    },
+    "PaymentTransaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PaymentTransaction",
+      "type": "object",
+      "description": "Records a single financial transaction for an assessment fee related to a scholarship application. This entity provides a detailed history of payments.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PaymentTransaction entity."
+        },
+        "applicantId": {
+          "type": "string",
+          "description": "Reference to the Applicant who performed this transaction. (Relationship: Applicant 1:N PaymentTransaction)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of money paid in this transaction."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The currency in which the payment was made (e.g., BDT)."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The method used for the payment (e.g., 'bKash', 'Nagad', 'Card')."
+        },
+        "gatewayTransactionId": {
+          "type": "string",
+          "description": "The unique transaction identifier provided by the payment gateway."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the payment transaction (e.g., 'pending', 'success', 'failed', 'refunded')."
+        },
+        "initiatedAt": {
+          "type": "string",
+          "description": "The date and time when the payment transaction was initiated.",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "description": "The date and time when the payment transaction was successfully completed or failed.",
+          "format": "date-time"
+        },
+        "scholarshipTrackingId": {
+          "type": "string",
+          "description": "The unique tracking ID (e.g., GIEI-2026-X10) that this payment is associated with, if successful. This value should match Applicant.currentPaymentTrackingId."
+        }
+      },
+      "required": [
+        "id",
+        "applicantId",
+        "amount",
+        "currency",
+        "paymentMethod",
+        "status",
+        "initiatedAt"
+      ]
+    },
+    "NotificationLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "NotificationLog",
+      "type": "object",
+      "description": "Stores a log of all automated notifications (e.g., SMS, email) sent to applicants, including their content, recipient, and delivery status for auditing and troubleshooting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the NotificationLog entry."
+        },
+        "applicantId": {
+          "type": "string",
+          "description": "Reference to the Applicant to whom the notification was sent. (Relationship: Applicant 1:N NotificationLog)"
+        },
+        "scholarshipTrackingId": {
+          "type": "string",
+          "description": "The tracking ID associated with the scholarship application, if the notification is related to a specific application event like payment success. (Relationship: Applicant 1:N NotificationLog)"
+        },
+        "notificationType": {
+          "type": "string",
+          "description": "The type of notification sent (e.g., 'SMS', 'Email')."
+        },
+        "recipient": {
+          "type": "string",
+          "description": "The address to which the notification was sent (e.g., mobile number for SMS, email address for email)."
+        },
+        "messageContent": {
+          "type": "string",
+          "description": "The full text or content of the notification message."
+        },
+        "sentAt": {
+          "type": "string",
+          "description": "The date and time when the notification was attempted to be sent.",
+          "format": "date-time"
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "description": "The status of the notification delivery (e.g., 'pending', 'sent', 'failed', 'delivered')."
+        },
+        "gatewayMessageId": {
+          "type": "string",
+          "description": "The identifier provided by the external notification gateway for tracking the message."
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "Any error message received from the gateway if delivery failed, providing details for troubleshooting."
+        }
+      },
+      "required": [
+        "id",
+        "applicantId",
+        "notificationType",
+        "recipient",
+        "messageContent",
+        "sentAt",
+        "deliveryStatus"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/applicants/{applicantId}",
+        "definition": {
+          "entityName": "Applicant",
+          "schema": {
+            "$ref": "#/backend/entities/Applicant"
+          },
+          "description": "Stores individual applicant profiles. Document ID MUST be the user's Firebase Authentication UID. Includes denormalized 'currentPaymentStatus' and 'currentPaymentTrackingId' for quick lookup and trigger mechanisms.",
+          "params": [
+            {
+              "name": "applicantId",
+              "description": "The unique identifier of the applicant, matching the Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/applicants/{applicantId}/paymentTransactions/{transactionId}",
+        "definition": {
+          "entityName": "PaymentTransaction",
+          "schema": {
+            "$ref": "#/backend/entities/PaymentTransaction"
+          },
+          "description": "Records individual payment transactions made by an applicant. The 'applicantId' field within each document denormalizes ownership for authorization independence. This subcollection enables users to list their payment history securely.",
+          "params": [
+            {
+              "name": "applicantId",
+              "description": "The unique identifier of the applicant, serving as the parent document ID."
+            },
+            {
+              "name": "transactionId",
+              "description": "The unique identifier for a specific payment transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/applicants/{applicantId}/notificationLogs/{logId}",
+        "definition": {
+          "entityName": "NotificationLog",
+          "schema": {
+            "$ref": "#/backend/entities/NotificationLog"
+          },
+          "description": "Stores a log of all notifications (e.g., SMS) sent to an applicant. The 'applicantId' field within each document denormalizes ownership for authorization independence. This subcollection allows users to review their notification history.",
+          "params": [
+            {
+              "name": "applicantId",
+              "description": "The unique identifier of the applicant, serving as the parent document ID."
+            },
+            {
+              "name": "logId",
+              "description": "The unique identifier for a specific notification log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{uid}",
+        "definition": {
+          "entityName": "AdminRole",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection for storing administrative roles. Each document ID corresponds to an administrator's Firebase Authentication UID. Used for DBAC (Database-Based Access Control) to grant global admin privileges via existence checks.",
+          "params": [
+            {
+              "name": "uid",
+              "description": "The Firebase Authentication UID of a user with administrator privileges."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed following the core principles of Authorization Independence, Structural Segregation, and consistent Access Modeling to ensure robust security rules and debuggability. The primary data segregation is based on the 'Applicant' entity, with all user-specific data nested under a user's document. This approach makes authorization explicit and simple.\n\n**Authorization Independence via Denormalization:**\n1.  **Applicants:** Each applicant document (`/applicants/{applicantId}`) is self-contained and directly owned by the authenticated user (`request.auth.uid == applicantId`). This completely eliminates the need for `get()` calls for basic user profile access.\n2.  **Payment Transactions:** For `/applicants/{applicantId}/paymentTransactions/{transactionId}`, the `applicantId` in the path serves as the authorization key. Additionally, the `applicantId` field is included within each `PaymentTransaction` document. This denormalization ensures that security rules can verify ownership (`request.auth.uid == transaction.applicantId` or `request.auth.uid == applicantId` from path) directly on the document being accessed, without fetching the parent 'Applicant' document. This is critical for atomic operations and prevents broken authorization dependencies.\n3.  **Notification Logs:** Similarly, for `/applicants/{applicantId}/notificationLogs/{logId}`, the `applicantId` is both in the path and denormalized into the document. Rules can check `request.auth.uid == log.applicantId` or use the path wildcard, ensuring authorization independence.\n4.  **Global Roles:** A dedicated `/roles_admin/{uid}` collection is used for administrator roles. Authorization checks involve a simple `exists()` call on this collection, checking for the `request.auth.uid`, which is inherently atomic and independent.\n\n**QAPs (Rules are not Filters) Support:**\n1.  **Private User Data:** For `/applicants/{applicantId}`, a user can only `get` or `update` their own document. A `list` operation on `/applicants` would not be permissible for regular users, adhering to QAPs by only allowing access to explicitly owned resources.\n2.  **User-Owned Subcollections:** For subcollections like `/applicants/{applicantId}/paymentTransactions` and `/applicants/{applicantId}/notificationLogs`, users can `list` their own transactions/logs because every document in these collections explicitly contains the `applicantId` (which matches the path wildcard `{applicantId}`). Security rules can enforce `request.auth.uid == applicantId` for every document in the result set, making the `list` operation secure and efficient without requiring post-query filtering by the rules engine. This structure inherently ensures that any query made by an authenticated user to their subcollections will only return data belonging to them, thus satisfying QAPs.\n\n**Structural Segregation:**\nEach collection (`applicants`, `paymentTransactions`, `notificationLogs`, `roles_admin`) has a homogenous security posture. For instance, all `paymentTransactions` documents under an `applicantId` are owned by that `applicantId`. This simplifies rules significantly as there's no mixing of public/private or different permission levels within a single collection."
+  }
+}
