@@ -3,20 +3,22 @@
 
 import { AdminSidebar } from '@/components/AdminSidebar';
 import { useUser } from '@/firebase';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
 
-  // Simple check - in a real app, you'd check a custom claim or roles collection
+  const isLoginPage = pathname === '/admin/login';
+
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/auth/login');
+    if (!isUserLoading && !user && !isLoginPage) {
+      router.push('/admin/login');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, isLoginPage]);
 
   if (isUserLoading) {
     return (
@@ -26,8 +28,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
+  // If it's the login page, just render it without the sidebar
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
+
+  // Only show the sidebar and content if user is logged in
+  if (!user) {
+    return null;
+  }
+
   return (
-    <div className="min-h-screen bg-background text-foreground flex">
+    <div className="min-h-screen bg-[#0B0D11] text-foreground flex">
       <AdminSidebar />
       <main className="flex-1 ml-64 p-8">
         <div className="max-w-7xl mx-auto">
