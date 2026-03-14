@@ -9,7 +9,7 @@ import {
   CreditCard, 
   Settings, 
   LogOut, 
-  Cpu, 
+  GraduationCap, 
   ShieldCheck,
   ChevronRight
 } from 'lucide-react';
@@ -37,7 +37,7 @@ export function AdminSidebar() {
     <div className="w-64 border-r border-white/5 bg-card/50 backdrop-blur-xl h-screen flex flex-col fixed left-0 top-0">
       <div className="p-6 border-b border-white/5 flex items-center gap-3">
         <div className="p-2 bg-primary/10 rounded-lg">
-          <Cpu className="w-6 h-6 text-primary" />
+          <GraduationCap className="w-6 h-6 text-primary" />
         </div>
         <div>
           <h1 className="font-headline font-bold text-sm tracking-tight">V-2030 ADMIN</h1>

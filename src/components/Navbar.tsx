@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Cpu, Menu, X } from 'lucide-react';
+import { GraduationCap, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 
@@ -22,7 +22,7 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 md:px-6 h-20 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 group">
           <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
-            <Cpu className="w-6 h-6 text-primary" />
+            <GraduationCap className="w-6 h-6 text-primary" />
           </div>
           <span className="font-headline text-lg md:text-xl font-bold tracking-tight">Vision-2030</span>
         </Link>
@@ -54,7 +54,7 @@ export function Navbar() {
               </SheetTrigger>
               <SheetContent side="right" className="bg-background border-white/10 w-[300px]">
                 <SheetTitle className="text-left mb-8 flex items-center gap-2">
-                   <Cpu className="w-6 h-6 text-primary" />
+                   <GraduationCap className="w-6 h-6 text-primary" />
                    <span>Vision-2030</span>
                 </SheetTitle>
                 <div className="flex flex-col gap-6 mt-8">

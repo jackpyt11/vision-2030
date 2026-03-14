@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { 
-  Laptop, 
+  GraduationCap, 
   Search, 
   Info, 
   Loader2,
@@ -122,7 +122,7 @@ export default function Home() {
       {/* Navigation */}
       <nav className="bg-white/80 backdrop-blur-md shadow-sm py-3 md:py-4 px-4 md:px-6 flex justify-between items-center sticky top-0 z-50">
         <div className="text-xl md:text-2xl font-bold text-blue-900 flex items-center gap-2">
-          <Laptop className="text-blue-600 w-6 h-6 md:w-8 md:h-8" /> Vision-2030
+          <GraduationCap className="text-blue-600 w-6 h-6 md:w-8 md:h-8" /> Vision-2030
         </div>
         <div className="hidden lg:block text-[10px] text-gray-400 font-bold tracking-[0.2em] uppercase">
           Managed by GIEI, United Kingdom
@@ -309,7 +309,9 @@ export default function Home() {
       <footer className="bg-slate-950 text-white pt-16 md:pt-20 pb-10 px-4 md:px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12 border-b border-slate-900 pb-12 md:pb-16">
           <div className="text-center md:text-left">
-            <h4 className="text-xl md:text-2xl font-bold mb-6">Vision-2030</h4>
+            <h4 className="text-xl md:text-2xl font-bold mb-6 flex items-center justify-center md:justify-start gap-2">
+              <GraduationCap className="text-blue-500" /> Vision-2030
+            </h4>
             <p className="text-xs md:text-sm text-slate-500 leading-relaxed max-w-sm mx-auto md:mx-0">মেধাবী শিক্ষার্থীদের স্বপ্নপূরণে আমরা বদ্ধপরিকর। উন্নত প্রযুক্তির মাধ্যমে আমরা গড়বো আগামীর স্মার্ট বাংলাদেশ।</p>
           </div>
           <div className="text-center md:text-left">

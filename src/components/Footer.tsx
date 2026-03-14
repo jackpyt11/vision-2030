@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Cpu, Facebook, Youtube, Mail, Globe } from 'lucide-react';
+import { GraduationCap, Facebook, Youtube, Mail, Globe } from 'lucide-react';
 import Link from 'next/link';
 
 export function Footer() {
@@ -12,7 +12,7 @@ export function Footer() {
           <div className="col-span-1 md:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-6">
               <div className="p-2 bg-primary/10 rounded-lg">
-                <Cpu className="w-8 h-8 text-primary" />
+                <GraduationCap className="w-8 h-8 text-primary" />
               </div>
               <span className="font-headline text-2xl font-bold tracking-tight">Vision-2030</span>
             </Link>
