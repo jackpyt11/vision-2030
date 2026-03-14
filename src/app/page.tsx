@@ -8,7 +8,7 @@ import { Winners } from '@/components/Winners';
 import { FAQ } from '@/components/FAQ';
 import { Footer } from '@/components/Footer';
 import Image from 'next/image';
-import { ShieldCheck, Info, MessageCircle, MapPin, Receipt, PhoneCall } from 'lucide-react';
+import { ShieldCheck, Info, MessageCircle, Globe, Receipt, Clock, Mail } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import {
@@ -96,22 +96,31 @@ export default function Home() {
           <div className="grid md:grid-cols-3 gap-8 mb-24">
             <div className="p-8 rounded-2xl glass-panel border-primary/10 flex flex-col items-center text-center">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
-                <MapPin className="w-8 h-8 text-primary" />
+                <Globe className="w-8 h-8 text-primary" />
               </div>
-              <h4 className="text-xl font-bold mb-4">আমাদের ঠিকানা</h4>
-              <p className="text-muted-foreground mb-4">মিরপুর ১০, ঢাকা ১২১৬, বাংলাদেশ। আপনি সরাসরি আমাদের অফিসে এসেও প্রজেক্ট সম্পর্কে বিস্তারিত জানতে পারেন।</p>
-              <Button variant="link" className="text-primary p-0">গুগল ম্যাপে দেখুন</Button>
+              <h4 className="text-xl font-bold mb-4">Global Headquarters</h4>
+              <p className="text-muted-foreground text-sm mb-4">
+                Global IT Excellence Initiative (GIEI)<br/>
+                71-75 Shelton Street, Covent Garden,<br/>
+                London, WC2H 9JQ, United Kingdom.
+              </p>
+              <div className="flex items-center gap-2 text-primary text-xs font-bold">
+                <Mail className="w-4 h-4" /> support@giei-global.org
+              </div>
             </div>
 
             <div className="p-8 rounded-2xl glass-panel border-primary/10 flex flex-col items-center text-center">
               <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mb-6">
-                <MessageCircle className="w-8 h-8 text-secondary" />
+                <Clock className="w-8 h-8 text-secondary" />
               </div>
-              <h4 className="text-xl font-bold mb-4">লাইভ সাপোর্ট</h4>
-              <p className="text-muted-foreground mb-6">যেকোনো প্রয়োজনে আমাদের সাপোর্ট টিমের সাথে সরাসরি যোগাযোগ করুন। আমরা ২৪/৭ আপনার পাশে আছি।</p>
+              <h4 className="text-xl font-bold mb-4">Support Hours</h4>
+              <p className="text-muted-foreground mb-6">
+                ১০:০০ AM – ০৬:০০ PM (GMT)<br/>
+                সরাসরি ডিজিটাল হেল্প ডেস্কের মাধ্যমে আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।
+              </p>
               <div className="flex gap-4">
-                <Button className="bg-green-600 hover:bg-green-700 text-white rounded-full flex gap-2">
-                  <PhoneCall className="w-4 h-4" /> হোয়াটসঅ্যাপ
+                <Button className="bg-[#25D366] hover:bg-[#128C7E] text-white rounded-full flex gap-2">
+                  <MessageCircle className="w-4 h-4" /> হোয়াটসঅ্যাপ সাপোর্ট
                 </Button>
               </div>
             </div>
