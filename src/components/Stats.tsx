@@ -7,7 +7,9 @@ import { Card } from '@/components/ui/card';
 const initialStats = [
   { label: "মোট বরাদ্দকৃত ল্যাপটপ", value: 5000, suffix: "+" },
   { label: "নিবন্ধিত ছাত্র-ছাত্রী", value: 12450, suffix: "" },
-  { label: "সাফল্যের হার", value: 98, suffix: "%" }
+  { label: "সাফল্যের হার", value: 98, suffix: "%" },
+  { label: "পরবর্তী কুইজের তারিখ", value: 25, suffix: " মার্চ" },
+  { label: "জেলা কভারেজ", value: 64, suffix: " টি জেলা" }
 ];
 
 export function Stats() {
@@ -33,13 +35,13 @@ export function Stats() {
   return (
     <section className="section-padding bg-card/20 border-y border-white/5">
       <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
           {initialStats.map((stat, index) => (
-            <Card key={index} className="p-8 glass-panel border-none text-center">
-              <div className="text-4xl md:text-5xl font-bold text-primary mb-2 font-headline">
+            <Card key={index} className="p-6 glass-panel border-none text-center flex flex-col justify-center min-h-[160px]">
+              <div className="text-3xl md:text-4xl font-bold text-primary mb-2 font-headline">
                 {counts[index].toLocaleString()}{stat.suffix}
               </div>
-              <div className="text-muted-foreground font-medium uppercase tracking-wider text-sm">
+              <div className="text-muted-foreground font-medium uppercase tracking-wider text-[10px] md:text-xs leading-tight">
                 {stat.label}
               </div>
             </Card>
