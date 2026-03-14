@@ -7,8 +7,9 @@ import { Eligibility } from '@/components/Eligibility';
 import { FAQ } from '@/components/FAQ';
 import { Footer } from '@/components/Footer';
 import Image from 'next/image';
-import { ShieldCheck, Info, Laptop } from 'lucide-react';
+import { ShieldCheck, Info, MessageCircle, MapPin, Receipt, PhoneCall } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Button } from '@/components/ui/button';
 import {
   Carousel,
   CarouselContent,
@@ -80,15 +81,51 @@ export default function Home() {
 
       <Eligibility />
 
-      {/* Transparency & Gallery */}
+      {/* Trust & Transparency Section */}
       <section className="section-padding bg-card/5">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 items-center mb-24">
-            <div>
-              <div className="flex items-center gap-2 text-primary font-bold mb-4">
-                <ShieldCheck className="w-6 h-6" />
-                <span>ট্রাস্ট ও স্বচ্ছতা</span>
+          <div className="text-center mb-16">
+            <div className="flex items-center justify-center gap-2 text-primary font-bold mb-4">
+              <ShieldCheck className="w-6 h-6" />
+              <span>ট্রাস্ট ও স্বচ্ছতা</span>
+            </div>
+            <h2 className="text-3xl md:text-5xl font-headline">কেন আমাদের বিশ্বাস করবেন?</h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8 mb-24">
+            <div className="p-8 rounded-2xl glass-panel border-primary/10 flex flex-col items-center text-center">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                <MapPin className="w-8 h-8 text-primary" />
               </div>
+              <h4 className="text-xl font-bold mb-4">আমাদের ঠিকানা</h4>
+              <p className="text-muted-foreground mb-4">মিরপুর ১০, ঢাকা ১২১৬, বাংলাদেশ। আপনি সরাসরি আমাদের অফিসে এসেও প্রজেক্ট সম্পর্কে বিস্তারিত জানতে পারেন।</p>
+              <Button variant="link" className="text-primary p-0">গুগল ম্যাপে দেখুন</Button>
+            </div>
+
+            <div className="p-8 rounded-2xl glass-panel border-primary/10 flex flex-col items-center text-center">
+              <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mb-6">
+                <MessageCircle className="w-8 h-8 text-secondary" />
+              </div>
+              <h4 className="text-xl font-bold mb-4">লাইভ সাপোর্ট</h4>
+              <p className="text-muted-foreground mb-6">যেকোনো প্রয়োজনে আমাদের সাপোর্ট টিমের সাথে সরাসরি যোগাযোগ করুন। আমরা ২৪/৭ আপনার পাশে আছি।</p>
+              <div className="flex gap-4">
+                <Button className="bg-green-600 hover:bg-green-700 text-white rounded-full flex gap-2">
+                  <PhoneCall className="w-4 h-4" /> হোয়াটসঅ্যাপ
+                </Button>
+              </div>
+            </div>
+
+            <div className="p-8 rounded-2xl glass-panel border-primary/10 flex flex-col items-center text-center">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                <Receipt className="w-8 h-8 text-primary" />
+              </div>
+              <h4 className="text-xl font-bold mb-4">স্বচ্ছতার নিশ্চয়তা</h4>
+              <p className="text-muted-foreground">প্রতিটি রেজিস্ট্রেশন পেমেন্টের জন্য ইমেইলে অটোমেটেড ডিজিটাল রিসিট প্রদান করা হয়, যা আপনার পেমেন্টের বৈধ প্রমাণ হিসেবে কাজ করবে।</p>
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <div>
               <h2 className="text-3xl md:text-5xl mb-6 font-headline">আমরা কেন ফি গ্রহণ করি?</h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-6">
                 প্রকল্পটি পরিচালনার জন্য ব্যবহৃত সার্ভার মেইনটেন্যান্স, কুইজ পোর্টাল ডেভেলপমেন্ট এবং অ্যাসেসমেন্ট প্রসেসিং টিমের পারিশ্রমিক নিশ্চিত করার জন্য এই নামমাত্র ফি নেওয়া হয়। এটি প্রকল্পের স্থায়িত্ব এবং বিজয়ীদের কাছে ল্যাপটপ পৌঁছানোর লজিস্টিক সাপোর্ট নিশ্চিত করে।
