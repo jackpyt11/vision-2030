@@ -14,7 +14,11 @@ import {
   Globe,
   CheckCircle2,
   Mail,
-  MessageSquare
+  MessageSquare,
+  CreditCard,
+  Smartphone,
+  ChevronRight,
+  Lock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +29,14 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from '@/components/ui/dialog';
 import { useAuth, useFirestore } from '@/firebase';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -35,6 +47,9 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [trackingIdInput, setTrackingIdInput] = useState('');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [selectedMethod, setSelectedMethod] = useState<'bkash' | 'nagad' | 'rocket' | null>(null);
+  
   const { auth } = useAuth();
   const { firestore } = useFirestore();
   const { toast } = useToast();
@@ -63,9 +78,21 @@ export default function Home() {
     email: ''
   });
 
-  const handleRegister = async (e: React.FormEvent) => {
+  const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth || !firestore) return;
+    if (!formData.fullName || !formData.phone || !formData.district) {
+      toast({
+        variant: "destructive",
+        title: "তথ্য অসম্পূর্ণ",
+        description: "দয়া করে ফরমের সকল তথ্য পূরণ করুন।"
+      });
+      return;
+    }
+    setShowPaymentModal(true);
+  };
+
+  const handleFinalPaymentAndRegister = async () => {
+    if (!auth || !firestore || !selectedMethod) return;
 
     setLoading(true);
     try {
@@ -82,6 +109,7 @@ export default function Home() {
         district: formData.district,
         email: dummyEmail,
         paymentStatus: 'success',
+        paymentMethod: selectedMethod,
         trackingId: trackingId,
         registrationDate: serverTimestamp(),
       };
@@ -89,15 +117,16 @@ export default function Home() {
       await setDoc(doc(firestore, 'users', user.uid), userProfile);
 
       toast({
-        title: "নিবন্ধন সফল!",
+        title: "নিবন্ধন ও পেমেন্ট সফল!",
         description: "আপনার পেমেন্ট রিসিট জেনারেট করা হয়েছে।",
       });
 
+      setShowPaymentModal(false);
       router.push(`/dashboard/payment-success?id=${trackingId}`);
     } catch (error: any) {
       toast({
         variant: "destructive",
-        title: "নিবন্ধন ব্যর্থ",
+        title: "প্রক্রিয়াটি ব্যর্থ হয়েছে",
         description: error.message || "একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।"
       });
     } finally {
@@ -125,7 +154,7 @@ export default function Home() {
           <GraduationCap className="text-blue-600 w-6 h-6 md:w-8 md:h-8" /> Vision-2030
         </div>
         <div className="hidden lg:block text-[10px] text-gray-400 font-bold tracking-[0.2em] uppercase">
-          Managed by GIEI, United Kingdom
+            Managed by GIEI, United Kingdom
         </div>
         <Link href="#apply">
           <Button className="bg-blue-600 text-white px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-bold hover:bg-blue-700 transition shadow-md border-none">
@@ -215,7 +244,7 @@ export default function Home() {
           <div className="bg-white p-6 md:p-12 rounded-[1.5rem] md:rounded-[2rem] shadow-2xl border border-gray-100">
             <h2 className="text-2xl md:text-3xl font-bold mb-2 text-blue-900">আবেদন ফরম</h2>
             <p className="text-gray-400 text-xs md:text-sm mb-8">সঠিক তথ্য দিয়ে ফরমটি পূরণ করুন</p>
-            <form onSubmit={handleRegister} className="space-y-4 md:space-y-6">
+            <form onSubmit={handleFormSubmit} className="space-y-4 md:space-y-6">
               <div>
                 <label className="block text-xs md:text-sm font-bold text-gray-700 mb-2">আপনার পূর্ণ নাম</label>
                 <Input 
@@ -258,10 +287,8 @@ export default function Home() {
               </div>
               <Button 
                 type="submit" 
-                disabled={loading}
                 className="w-full bg-blue-700 text-white py-6 md:py-8 rounded-xl font-bold text-base md:text-lg hover:bg-blue-800 shadow-lg shadow-blue-200 transition transform hover:-translate-y-1 h-auto border-none"
               >
-                {loading ? <Loader2 className="animate-spin mr-2 w-5 h-5" /> : null}
                 পেমেন্ট করুন ও আবেদন নিশ্চিত করুন
               </Button>
             </form>
@@ -304,6 +331,85 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Payment Modal Interface */}
+      <Dialog open={showPaymentModal} onOpenChange={setShowPaymentModal}>
+        <DialogContent className="sm:max-w-[450px] p-0 overflow-hidden border-none rounded-3xl">
+          <div className="bg-blue-700 p-8 text-white text-center relative">
+            <div className="absolute top-4 right-4 opacity-20">
+              <ShieldCheck className="w-20 h-20" />
+            </div>
+            <div className="flex justify-center mb-4">
+              <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-md">
+                <Lock className="w-8 h-8 text-white" />
+              </div>
+            </div>
+            <DialogTitle className="text-2xl font-bold mb-2">নিরাপদ পেমেন্ট গেটওয়ে</DialogTitle>
+            <DialogDescription className="text-blue-100">
+              Vision-2030 স্কলারশিপ অ্যাসেসমেন্ট ফি
+            </DialogDescription>
+            <div className="mt-6 p-4 bg-white/10 rounded-2xl border border-white/20">
+              <p className="text-[10px] uppercase font-bold tracking-widest opacity-60 mb-1">প্রদেয় পরিমাণ</p>
+              <h3 className="text-4xl font-black">৳ ৫০০.০০</h3>
+            </div>
+          </div>
+
+          <div className="p-8 space-y-6">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground text-center">পেমেন্ট পদ্ধতি নির্বাচন করুন</h4>
+            
+            <div className="grid gap-3">
+              {[
+                { id: 'bkash', label: 'bKash', color: 'bg-[#E2136E]' },
+                { id: 'nagad', label: 'Nagad', color: 'bg-[#F15A22]' },
+                { id: 'rocket', label: 'Rocket', color: 'bg-[#8C3494]' }
+              ].map((method) => (
+                <button
+                  key={method.id}
+                  onClick={() => setSelectedMethod(method.id as any)}
+                  className={`flex items-center justify-between p-4 rounded-2xl border-2 transition-all group ${
+                    selectedMethod === method.id 
+                      ? 'border-blue-600 bg-blue-50' 
+                      : 'border-gray-100 hover:border-gray-200'
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-white font-black text-xs ${method.color}`}>
+                      {method.label[0]}
+                    </div>
+                    <div className="text-left">
+                      <p className="font-bold">{method.label} Payment</p>
+                      <p className="text-[10px] text-muted-foreground uppercase">Fast & Secure Transfer</p>
+                    </div>
+                  </div>
+                  <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                    selectedMethod === method.id ? 'border-blue-600 bg-blue-600' : 'border-gray-200'
+                  }`}>
+                    {selectedMethod === method.id && <div className="w-2 h-2 bg-white rounded-full"></div>}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-4">
+              <Button 
+                disabled={!selectedMethod || loading}
+                onClick={handleFinalPaymentAndRegister}
+                className="w-full bg-blue-700 hover:bg-blue-800 text-white h-14 rounded-2xl font-bold shadow-xl shadow-blue-200"
+              >
+                {loading ? (
+                  <Loader2 className="w-6 h-6 animate-spin mr-2" />
+                ) : (
+                  <ShieldCheck className="w-5 h-5 mr-2" />
+                )}
+                পেমেন্ট নিশ্চিত করুন
+              </Button>
+              <p className="text-[9px] text-center text-muted-foreground mt-4 uppercase tracking-widest font-bold">
+                🔒 Secured by GIEI Global Audit System, London
+              </p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Footer */}
       <footer className="bg-slate-950 text-white pt-16 md:pt-20 pb-10 px-4 md:px-6">
