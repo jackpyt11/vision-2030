@@ -17,10 +17,10 @@ export function initializeFirebase() {
       // Attempt to initialize via Firebase App Hosting environment variables
       firebaseApp = initializeApp();
     } catch (e) {
-      // Only warn in production because it's normal to use the firebaseConfig to initialize
-      // during development
-      if (process.env.NODE_ENV === "production") {
-        console.warn('Automatic initialization failed. Falling back to firebase config object.', e);
+      // Only log a simple message in production to avoid cluttering logs
+      // Vercel and local environments will naturally fall back to firebaseConfig
+      if (process.env.NODE_ENV === "production" && !process.env.VERCEL) {
+        console.info('Automatic Firebase initialization failed (expected outside of Firebase App Hosting). Falling back to config object.');
       }
       firebaseApp = initializeApp(firebaseConfig);
     }
